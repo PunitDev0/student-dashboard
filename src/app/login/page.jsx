@@ -2,18 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 import axios from "axios"
-import { Eye, EyeOff, Lock, User } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Eye, EyeOff, Lock, User, GraduationCap, Sparkles, ArrowRight } from "lucide-react"
 
 export default function StudentLoginPage() {
   const [studentId, setStudentId] = useState("")
@@ -29,160 +19,129 @@ export default function StudentLoginPage() {
     setError("")
 
     try {
-      // 🔹 API call to your Next.js App Router endpoint
       const { data } = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}api/students/portal/login`,
         { studentId, password },
-        {
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       )
-
-      // ✅ Save student token & details
       localStorage.setItem("studentToken", data.token)
       localStorage.setItem("studentData", JSON.stringify(data.student))
-
-      // Redirect to dashboard
-      router.push("/profile")
+      router.push("/dashboard")
     } catch (err) {
-      console.error("Login error:", err)
       const message =
-        err.response?.data?.message ||
-        "Invalid Student ID or Password. Please try again."
+        err.response?.data?.message || "Invalid Student ID or Password. Please try again."
       setError(message)
     } finally {
       setLoading(false)
     }
   }
 
+  // Demo access while the backend API is disconnected
+  const enterDemo = () => {
+    localStorage.setItem("studentToken", "demo-student-token")
+    localStorage.setItem("studentData", JSON.stringify({ name: "Aarav Sharma", demo: true }))
+    router.push("/dashboard")
+  }
+
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="h-12 w-12 rounded-lg bg-accent flex items-center justify-center mx-auto mb-4">
-            <span className="text-lg font-bold text-accent-foreground">SP</span>
+    <div className="min-h-screen bg-[#F6F4EE] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-5xl grid lg:grid-cols-2 rounded-3xl overflow-hidden border border-[#ECE7DE] bg-white shadow-[0_10px_40px_rgba(0,0,0,0.05)]">
+        {/* Form side */}
+        <div className="p-6 sm:p-10 flex flex-col justify-center">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-11 h-11 rounded-2xl bg-[#1F1E1D] flex items-center justify-center">
+              <GraduationCap className="w-5 h-5 text-[#F5A623]" />
+            </div>
+            <div className="leading-tight">
+              <p className="text-sm font-semibold text-[#1F1E1D]">School ERP</p>
+              <p className="text-[11px] text-[#B45309]">Student Portal</p>
+            </div>
           </div>
-          <h1 className="text-3xl font-bold text-balance mb-2">
-            Student Portal
-          </h1>
-          <p className="text-muted-foreground">
-            Sign in to access your academic dashboard
+
+          <span className="inline-flex w-fit items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-[#FEF5E7] text-[#B45309] border border-[#FDE68A] mb-3">
+            <Sparkles className="w-3.5 h-3.5 text-[#F5A623]" /> Welcome back
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#1F1E1D]">Sign in to your dashboard</h1>
+          <p className="text-sm text-[#8E8A80] mt-1.5 mb-6">
+            Check your timetable, attendance, assignments, results and fees in one place.
+          </p>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="text-xs text-[#6E6A60] mb-1.5 block">Student ID</label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8A80]" />
+                <input
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                  placeholder="e.g. ADM-2021-0142"
+                  required
+                  className="w-full h-11 pl-10 pr-3 rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] text-sm text-[#1F1E1D] outline-none focus:border-[#1F1E1D] focus:ring-2 focus:ring-[#1F1E1D]/10 placeholder:text-[#9E9A90]"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-xs text-[#6E6A60] mb-1.5 block">Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8A80]" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  required
+                  className="w-full h-11 pl-10 pr-11 rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] text-sm text-[#1F1E1D] outline-none focus:border-[#1F1E1D] focus:ring-2 focus:ring-[#1F1E1D]/10 placeholder:text-[#9E9A90]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E8A80] hover:text-[#1F1E1D] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div className="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200">{error}</div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 rounded-full bg-[#1F1E1D] hover:bg-[#33312E] text-white text-sm font-normal transition-all disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+            >
+              {loading ? "Signing in..." : "Sign In"}
+              {!loading && <ArrowRight className="w-4 h-4 text-[#F5A623]" />}
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3 my-5">
+            <span className="h-px flex-1 bg-[#ECE7DE]" />
+            <span className="text-[11px] text-[#9E9A90]">or</span>
+            <span className="h-px flex-1 bg-[#ECE7DE]" />
+          </div>
+
+          <button
+            type="button"
+            onClick={enterDemo}
+            className="w-full h-11 rounded-full border border-[#E0DBD0] bg-white hover:bg-[#F3EFE6] text-sm text-[#1F1E1D] transition-all cursor-pointer"
+          >
+            Explore with Demo Student
+          </button>
+          <p className="text-[11px] text-[#9E9A90] text-center mt-3">
+            Forgot your password? Contact the school office.
           </p>
         </div>
 
-        {/* Login Card */}
-        <Card className="border-border bg-card">
-          <CardHeader className="space-y-2">
-            <CardTitle className="text-2xl">Welcome Back</CardTitle>
-            <CardDescription>
-              Enter your credentials to continue
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
-              {/* Student ID Field */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">
-                  Student ID
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    type="text"
-                    placeholder="STUD-2025-00025"
-                    value={studentId}
-                    onChange={(e) => setStudentId(e.target.value)}
-                    className="pl-10 bg-muted border-border text-foreground placeholder:text-muted-foreground"
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Password Field */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 pr-10 bg-muted border-border text-foreground placeholder:text-muted-foreground"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Error Message */}
-              {error && (
-                <div className="text-sm text-red-600 bg-red-100 p-2 rounded-md border border-red-300">
-                  {error}
-                </div>
-              )}
-
-              {/* Remember & Forgot */}
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" className="rounded border-border" />
-                  <span className="text-muted-foreground">Remember me</span>
-                </label>
-                <Link
-                  href="#"
-                  className="text-accent hover:text-accent/90 transition-colors font-medium"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-
-              {/* Login Button */}
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-accent hover:bg-accent/90 text-accent-foreground h-10 font-medium transition-all"
-              >
-                {loading ? "Signing in..." : "Sign In"}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        {/* Footer */}
-        <div className="mt-8 text-center text-sm text-muted-foreground">
-          <p className="mb-4">
-            By signing in, you agree to our{" "}
-            <Link
-              href="#"
-              className="text-accent hover:text-accent/90 underline"
-            >
-              Terms of Service
-            </Link>{" "}
-            and{" "}
-            <Link
-              href="#"
-              className="text-accent hover:text-accent/90 underline"
-            >
-              Privacy Policy
-            </Link>
+        {/* Illustration side */}
+        <div className="hidden lg:flex flex-col items-center justify-center bg-[#FBF9F4] border-l border-[#ECE7DE] p-10 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/login-3d-character.png" alt="Student portal illustration" className="w-full max-w-xs object-contain mb-6" />
+          <h2 className="text-lg font-medium text-[#1F1E1D]">Everything for your school day</h2>
+          <p className="text-xs text-[#8E8A80] mt-1.5 max-w-xs leading-relaxed">
+            Timetable, attendance, assignments, exam results, fee payments and teacher messages — always at your fingertips.
           </p>
-          <div className="space-y-2 pt-4 border-t border-border">
-            <p>Need help? Contact support at support@studentportal.com</p>
-          </div>
         </div>
       </div>
     </div>
