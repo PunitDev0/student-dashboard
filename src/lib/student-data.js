@@ -1,12 +1,17 @@
 // ─────────────────────────────────────────────────────────────
-//  Student Portal – DEMO DATA (API disconnected)
-//  Student: Aarav Sharma • Grade 10 – Section A • Academic Year 2026-27
-//  Demo "today" is fixed so every screen shows consistent data.
+//  Student Portal data.
+//  The values below are the DEMO data (used by "Demo access"). After a real login,
+//  StudentDataGate calls applyOverview() with /api/students/portal/overview and every
+//  exported `let` below is replaced with the student's real data (live bindings,
+//  so pages keep importing the same names).
 // ─────────────────────────────────────────────────────────────
 
-export const TODAY_ISO = "2026-11-23"; // Monday
-export const DEMO_NOW_MIN = 10 * 60 + 50; // 10:50 AM (Period 4 in progress)
-export const SESSION_START_ISO = "2026-08-03";
+// Set by applyOverview(): { "YYYY-MM-DD": { status, note } } for marked days.
+let LIVE_ATTENDANCE = null;
+
+export let TODAY_ISO = "2026-11-23"; // Monday
+export let DEMO_NOW_MIN = 10 * 60 + 50; // 10:50 AM (Period 4 in progress)
+export let SESSION_START_ISO = "2026-08-03";
 
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -59,7 +64,7 @@ export function gradeOf(pct) {
 }
 
 // ── student profile ──────────────────────────────────────────
-export const STUDENT = {
+export let STUDENT = {
   name: "Aarav Sharma",
   firstName: "Aarav",
   rollNo: "02",
@@ -87,7 +92,7 @@ export const STUDENT = {
 };
 
 // ── subjects ─────────────────────────────────────────────────
-export const SUBJECTS = {
+export let SUBJECTS = {
   Mathematics: { teacher: "Dr. Sarah Jenkins", room: "Room 201", bg: "#F1EEE7", fg: "#1F1E1D", dot: "#1F1E1D" },
   Physics: { teacher: "Mr. Vikram Joshi", room: "Physics Lab", bg: "#FEF5E7", fg: "#B45309", dot: "#F5A623" },
   English: { teacher: "Ms. Emily Davis", room: "Room 201", bg: "#E8F5E9", fg: "#2D6A4F", dot: "#2D6A4F" },
@@ -105,7 +110,7 @@ export function subjectMeta(name) {
 }
 
 // ── timetable ────────────────────────────────────────────────
-export const PERIODS = [
+export let PERIODS = [
   { id: 1, label: "Period 1", start: "08:00 AM", end: "08:45 AM" },
   { id: 2, label: "Period 2", start: "08:45 AM", end: "09:30 AM" },
   { id: 3, label: "Period 3", start: "09:30 AM", end: "10:15 AM" },
@@ -115,7 +120,7 @@ export const PERIODS = [
   { id: 6, label: "Period 6", start: "12:05 PM", end: "12:50 PM" },
 ];
 
-export const WEEK = {
+export let WEEK = {
   Monday: { 1: "Mathematics", 2: "Physics", 3: "English", 4: "Chemistry", 5: "Hindi", 6: "Computer Science" },
   Tuesday: { 1: "English", 2: "Mathematics", 3: "Biology", 4: "Social Science", 5: "Physics", 6: "Hindi" },
   Wednesday: { 1: "Chemistry", 2: "Mathematics", 3: "Computer Science", 4: "English", 5: "Biology", 6: "Physical Education" },
@@ -125,7 +130,7 @@ export const WEEK = {
 };
 
 // ── attendance ───────────────────────────────────────────────
-const ABSENT = {
+let ABSENT = {
   "2026-08-18": "Viral fever",
   "2026-09-07": "Family function",
   "2026-09-23": "Medical appointment",
@@ -134,7 +139,7 @@ const ABSENT = {
   "2026-11-05": "Viral fever – medical certificate submitted",
   "2026-11-17": "Family function (outstation)",
 };
-const LATE = {
+let LATE = {
   "2026-08-26": "Bus delay",
   "2026-09-16": "Bus delay near Ring Road",
   "2026-10-06": "Heavy traffic",
@@ -142,7 +147,7 @@ const LATE = {
   "2026-11-03": "Bus delay",
   "2026-11-19": "Bus delay near Ring Road",
 };
-export const HOLIDAYS = {
+export let HOLIDAYS = {
   "2026-08-15": "Independence Day",
   "2026-09-05": "Teachers' Day",
   "2026-10-02": "Gandhi Jayanti",
@@ -159,6 +164,8 @@ export function dayStatus(iso) {
   if (dayOfWeek(iso) === 0) return { status: "weekend", note: "Sunday" };
   if (HOLIDAYS[iso]) return { status: "holiday", note: HOLIDAYS[iso] };
   if (iso > TODAY_ISO) return { status: "upcoming", note: "" };
+  // Live data: only days a teacher actually marked count.
+  if (LIVE_ATTENDANCE) return LIVE_ATTENDANCE[iso] || { status: "none", note: "" };
   if (ABSENT[iso]) return { status: "absent", note: ABSENT[iso] };
   if (LATE[iso]) return { status: "late", note: LATE[iso] };
   return { status: "present", note: "" };
@@ -205,7 +212,7 @@ export function monthlyAttendance() {
   });
 }
 
-export const SUBJECT_ATTENDANCE = [
+export let SUBJECT_ATTENDANCE = [
   { subject: "Mathematics", held: 74, attended: 71 },
   { subject: "Physics", held: 58, attended: 54 },
   { subject: "English", held: 70, attended: 66 },
@@ -216,7 +223,7 @@ export const SUBJECT_ATTENDANCE = [
   { subject: "Social Science", held: 44, attended: 36 },
 ];
 
-export const INITIAL_LEAVES = [
+export let INITIAL_LEAVES = [
   { id: "lv-3", type: "Medical", from: "2026-11-05", to: "2026-11-05", reason: "Viral fever – doctor advised rest", status: "Approved", appliedOn: "2026-11-05", approver: "Dr. Sarah Jenkins" },
   { id: "lv-2", type: "Family Function", from: "2026-11-17", to: "2026-11-17", reason: "Cousin's wedding (outstation travel)", status: "Approved", appliedOn: "2026-11-12", approver: "Dr. Sarah Jenkins" },
   { id: "lv-1", type: "Medical", from: "2026-10-13", to: "2026-10-14", reason: "Fever and cold", status: "Approved", appliedOn: "2026-10-13", approver: "Dr. Sarah Jenkins" },
@@ -224,7 +231,7 @@ export const INITIAL_LEAVES = [
 ];
 
 // ── assignments ──────────────────────────────────────────────
-export const INITIAL_ASSIGNMENTS = [
+export let INITIAL_ASSIGNMENTS = [
   { id: "a1", title: "Trigonometric Identities HW #4", subject: "Mathematics", description: "Solve problems 1 to 15 from Chapter 8 NCERT textbook. Focus on Pythagorean identities and reciprocal relations.", assignedOn: "2026-11-20", dueDate: "2026-11-27", maxMarks: 20, status: "pending", attachment: "Chapter8_Trig_Identities_HW4.pdf" },
   { id: "a2", title: "Newton's Laws – Numerical Worksheet", subject: "Physics", description: "Complete the numerical problems on force, momentum and friction (Worksheet 6, Q1–Q12).", assignedOn: "2026-11-19", dueDate: "2026-11-25", maxMarks: 25, status: "pending", attachment: "Physics_Worksheet_6.pdf" },
   { id: "a3", title: "Essay: Role of Technology in Education", subject: "English", description: "Write a 400-word formal essay with introduction, two arguments, and a conclusion.", assignedOn: "2026-11-16", dueDate: "2026-11-21", maxMarks: 20, status: "overdue", attachment: "Essay_Guidelines.pdf" },
@@ -240,7 +247,7 @@ export const INITIAL_ASSIGNMENTS = [
 ];
 
 // ── exams ────────────────────────────────────────────────────
-export const UPCOMING_EXAMS = [
+export let UPCOMING_EXAMS = [
   { id: "e1", name: "Mid-Term Examination", subject: "Mathematics", date: "2026-11-28", time: "09:00 AM – 12:00 PM", room: "Exam Hall A", maxMarks: 80, syllabus: "Real Numbers, Polynomials, Quadratic Equations, Trigonometry, Coordinate Geometry" },
   { id: "e2", name: "Mid-Term Examination", subject: "Physics", date: "2026-11-30", time: "09:00 AM – 11:30 AM", room: "Exam Hall A", maxMarks: 80, syllabus: "Light, Human Eye, Electricity, Magnetic Effects of Current" },
   { id: "e3", name: "Mid-Term Examination", subject: "English", date: "2026-12-01", time: "09:00 AM – 12:00 PM", room: "Exam Hall B", maxMarks: 80, syllabus: "Reading, Writing Skills, Grammar, First Flight (Ch. 1–6), Footprints Without Feet (Ch. 1–5)" },
@@ -251,7 +258,7 @@ export const UPCOMING_EXAMS = [
   { id: "e8", name: "Practical Examination", subject: "Computer Science", date: "2026-12-07", time: "10:00 AM – 12:00 PM", room: "Computer Lab", maxMarks: 30, syllabus: "Python programs, SQL queries, viva voce" },
 ];
 
-export const RESULTS = [
+export let RESULTS = [
   // Unit Test 1 (Aug)
   { id: "r1", exam: "Unit Test 1", subject: "Mathematics", date: "2026-08-24", max: 40, obtained: 37, avg: 29, highest: 39 },
   { id: "r2", exam: "Unit Test 1", subject: "Physics", date: "2026-08-25", max: 40, obtained: 34, avg: 27, highest: 38 },
@@ -268,12 +275,12 @@ export const RESULTS = [
   { id: "r12", exam: "Unit Test 2", subject: "Social Science", date: "2026-10-10", max: 40, obtained: 33, avg: 28, highest: 37 },
 ];
 
-export const EXAM_SUMMARY = [
+export let EXAM_SUMMARY = [
   { exam: "Unit Test 1", rank: 4 },
   { exam: "Unit Test 2", rank: 3 },
 ];
 
-export const PERFORMANCE_TREND = [
+export let PERFORMANCE_TREND = [
   { name: "Annual '25", percent: 87, avg: 71 },
   { name: "Half-Yearly '25", percent: 89, avg: 72 },
   { name: "Unit Test 1", percent: 84, avg: 69 },
@@ -282,7 +289,7 @@ export const PERFORMANCE_TREND = [
 ];
 
 // ── fees ─────────────────────────────────────────────────────
-export const INITIAL_FEES = [
+export let INITIAL_FEES = [
   { id: "f1", title: "Annual & Admission Charges", category: "Annual", due: "2026-04-10", amount: 12000, status: "Paid", paidOn: "2026-04-06", receipt: "RCP-26-00418", mode: "Net Banking" },
   { id: "f2", title: "Tuition Fee – Q1 (Apr–Jun)", category: "Tuition", due: "2026-04-10", amount: 24000, status: "Paid", paidOn: "2026-04-06", receipt: "RCP-26-00419", mode: "Net Banking" },
   { id: "f3", title: "Transport Fee – Q1", category: "Transport", due: "2026-04-10", amount: 6000, status: "Paid", paidOn: "2026-04-06", receipt: "RCP-26-00420", mode: "Net Banking" },
@@ -296,13 +303,13 @@ export const INITIAL_FEES = [
 ];
 
 // ── library ──────────────────────────────────────────────────
-export const ISSUED_BOOKS = [
+export let ISSUED_BOOKS = [
   { id: "b1", title: "Mathematics Exemplar Problems – Class X", author: "NCERT", issued: "2026-11-10", due: "2026-11-24" },
   { id: "b2", title: "The Diary of a Young Girl", author: "Anne Frank", issued: "2026-11-02", due: "2026-11-30" },
   { id: "b3", title: "Wings of Fire", author: "A. P. J. Abdul Kalam", issued: "2026-11-15", due: "2026-11-29" },
 ];
 
-export const INITIAL_CATALOG = [
+export let INITIAL_CATALOG = [
   { id: "c1", title: "Concepts of Physics – Vol. 1", author: "H. C. Verma", category: "Science", available: 4 },
   { id: "c2", title: "A Brief History of Time", author: "Stephen Hawking", category: "Science", available: 2 },
   { id: "c3", title: "Malgudi Days", author: "R. K. Narayan", category: "Fiction", available: 5 },
@@ -319,7 +326,7 @@ export const INITIAL_CATALOG = [
   { id: "c14", title: "The Alchemist", author: "Paulo Coelho", category: "Fiction", available: 5 },
 ];
 
-export const BOOK_HISTORY = [
+export let BOOK_HISTORY = [
   { id: "h1", title: "Ignited Minds", author: "A. P. J. Abdul Kalam", issued: "2026-10-12", returned: "2026-10-25", fine: 0 },
   { id: "h2", title: "Oliver Twist", author: "Charles Dickens", issued: "2026-09-18", returned: "2026-10-05", fine: 0 },
   { id: "h3", title: "Science Experiments for Young Minds", author: "Robert Winston", issued: "2026-09-01", returned: "2026-09-20", fine: 20 },
@@ -329,7 +336,7 @@ export const BOOK_HISTORY = [
 ];
 
 // ── notices & messages ───────────────────────────────────────
-export const NOTICES = [
+export let NOTICES = [
   { id: "n1", title: "Mid-Term Examination Date Sheet Released", category: "Exam", priority: "high", date: "2026-11-21", from: "Examination Cell", body: "The mid-term examination for Grades 9–12 begins on 28 November 2026. The detailed date sheet and syllabus are available in the Exams section. Students must carry their admit card and school ID." },
   { id: "n2", title: "Fee Reminder: Q3 Tuition & Transport Fee", category: "Fee", priority: "high", date: "2026-11-20", from: "Accounts Office", body: "Quarter-3 tuition and transport fee are due by 30 November 2026. Please pay online through the Fees section to avoid a late fee of ₹100 per week." },
   { id: "n3", title: "Inter-House Science Quiz – 25 November", category: "Event", priority: "normal", date: "2026-11-19", from: "Science Department", body: "The inter-house science quiz will be held in the auditorium at 02:00 PM on 25 November. Participating students from Tagore House must report to Mr. Vikram Joshi." },
@@ -342,7 +349,7 @@ export const NOTICES = [
   { id: "n10", title: "Dussehra Holiday – 20 October", category: "Holiday", priority: "normal", date: "2026-10-15", from: "Principal's Office", body: "The school will remain closed on 20 October on account of Dussehra." },
 ];
 
-export const INITIAL_MESSAGES = [
+export let INITIAL_MESSAGES = [
   { id: "m1", from: "Dr. Sarah Jenkins", role: "Class Teacher • Mathematics", subject: "Mid-term revision plan", body: "Dear Aarav, please complete the revision sheet by Thursday and bring your doubts to the extra class on 26 November. Your recent performance in trigonometry has been excellent. Keep it up!", date: "Today, 09:15 AM", unread: true, replies: [] },
   { id: "m2", from: "Mr. Vikram Joshi", role: "Physics Teacher", subject: "Lab report feedback", body: "Your lab report on light was very detailed. For the next one please add a short error analysis paragraph. You scored 27/30.", date: "Yesterday, 04:30 PM", unread: true, replies: [] },
   { id: "m3", from: "Ms. Emily Davis", role: "English Teacher", subject: "Essay submission pending", body: "Your essay on technology in education was due on 21 November and is not yet submitted. Please submit it by tomorrow to avoid a deduction.", date: "22 Nov, 11:00 AM", unread: false, replies: [{ sender: "Me", text: "Sorry ma'am, I will submit it by tomorrow morning.", time: "22 Nov, 12:10 PM" }] },
@@ -351,9 +358,241 @@ export const INITIAL_MESSAGES = [
 ];
 
 // ── events (calendar) ────────────────────────────────────────
-export const EVENTS = [
+export let EVENTS = [
   { date: "2026-11-25", title: "Inter-House Science Quiz", time: "02:00 PM", tone: "amber" },
   { date: "2026-11-27", title: "Mid-Term Revision Class", time: "02:00 PM", tone: "sand" },
   { date: "2026-11-28", title: "Mid-Term Exams Begin", time: "09:00 AM", tone: "dark" },
   { date: "2026-12-12", title: "Parent-Teacher Meeting", time: "09:00 AM", tone: "green" },
 ];
+
+// ─────────────────────────────────────────────────────────────
+//  Live data (real login)
+// ─────────────────────────────────────────────────────────────
+const PALETTE = [
+  { bg: "#F1EEE7", fg: "#1F1E1D", dot: "#1F1E1D" },
+  { bg: "#FEF5E7", fg: "#B45309", dot: "#F5A623" },
+  { bg: "#E8F5E9", fg: "#2D6A4F", dot: "#2D6A4F" },
+  { bg: "#FBEAE3", fg: "#B4452A", dot: "#D9663F" },
+  { bg: "#E6F0F2", fg: "#2F6B78", dot: "#4A8FA0" },
+  { bg: "#F4EAF3", fg: "#7A3E77", dot: "#A862A4" },
+  { bg: "#EAEDF7", fg: "#3F4A8A", dot: "#6573C2" },
+  { bg: "#F6EFE0", fg: "#8A6A1F", dot: "#C9A24B" },
+  { bg: "#E9F4E4", fg: "#4B7A2C", dot: "#79A94F" },
+  { bg: "#FBE9F0", fg: "#A03A63", dot: "#D0678F" },
+];
+const DAY_NAMES = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
+
+const localIso = (d = new Date()) => isoOf(d.getFullYear(), d.getMonth(), d.getDate());
+const isoFrom = (value) => (value ? localIso(new Date(value)) : null);
+
+// "13:05" -> "01:05 PM"
+function to12h(hhmm) {
+  if (!hhmm || !/^\d{1,2}:\d{2}/.test(hhmm)) return hhmm || "";
+  let [h, m] = hhmm.split(":").map(Number);
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ap}`;
+}
+
+export let IS_LIVE = false;
+
+// Replace every exported data binding with the logged-in student's real data.
+export function applyOverview(o) {
+  IS_LIVE = true;
+  const now = new Date();
+  TODAY_ISO = localIso(now);
+  DEMO_NOW_MIN = now.getHours() * 60 + now.getMinutes();
+
+  const s = o.student;
+  const fullName = `${s.firstName} ${s.lastName}`.trim();
+  STUDENT = {
+    name: fullName,
+    firstName: s.firstName,
+    rollNo: s.admissionNumber || "—",
+    admissionNo: s.admissionNumber || "—",
+    studentId: s.studentId,
+    className: o.class?.name || "Not allocated",
+    section: o.section?.name || "—",
+    classTeacher: o.classTeacher || "Not assigned",
+    room: "—",
+    academicYear: o.academicYear || "—",
+    email: s.email || "—",
+    phone: s.phone || "—",
+    dob: s.dateOfBirth ? fmtDate(isoFrom(s.dateOfBirth)) : "—",
+    gender: s.gender || "—",
+    bloodGroup: s.bloodGroup || "—",
+    house: "—",
+    address: s.address || "—",
+    photo: s.photo || null,
+    institution: o.institution?.name || "",
+    cgpa: "—",
+    rank: o.examSummary?.length ? o.examSummary[o.examSummary.length - 1].rank : "—",
+    classSize: o.classSize || 0,
+    guardians: [
+      { name: s.father?.name || "—", relation: "Father", phone: s.father?.phone || "—", email: s.father?.email || "—", occupation: s.father?.occupation || "—" },
+      { name: s.mother?.name || "—", relation: "Mother", phone: "—", email: "—", occupation: "—" },
+    ],
+    transport: { route: "—", bus: "—", pickup: "—", driver: "—" },
+  };
+
+  // ── timetable ──
+  const slots = Array.isArray(o.scheduleConfig?.timeSlots) ? o.scheduleConfig.timeSlots : [];
+  const maxPeriod = Math.max(0, ...o.timetable.map((t) => t.period));
+  if (slots.length) {
+    let n = 0;
+    PERIODS = slots.map((slot) =>
+      slot.isBreak
+        ? { id: "break", label: slot.breakLabel || slot.label || "Break", start: to12h(slot.startTime), end: to12h(slot.endTime) }
+        : { id: ++n, label: slot.label || `Period ${n}`, start: to12h(slot.startTime), end: to12h(slot.endTime) }
+    );
+  } else {
+    PERIODS = [];
+  }
+  // Periods used in the timetable but missing from the schedule config still get a row.
+  const configured = PERIODS.filter((p) => p.id !== "break").length;
+  for (let p = configured + 1; p <= maxPeriod; p++) {
+    PERIODS.push({ id: p, label: `Period ${p}`, start: "", end: "" });
+  }
+  WEEK = { Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {}, Saturday: {} };
+  const subjects = {};
+  for (const t of o.timetable) {
+    const day = DAY_NAMES[t.day];
+    if (day) WEEK[day][t.period] = t.subjectName;
+    if (!subjects[t.subjectName]) subjects[t.subjectName] = { teacher: t.teacherName, room: "Classroom" };
+  }
+  const subjectNames = new Set([
+    ...Object.keys(subjects),
+    ...o.assignments.map((a) => a.subject),
+    ...o.results.map((r) => r.subject),
+    ...o.examSchedules.map((e) => e.subject),
+  ]);
+  SUBJECTS = {};
+  [...subjectNames].forEach((name, i) => {
+    SUBJECTS[name] = { teacher: subjects[name]?.teacher || "Faculty", room: subjects[name]?.room || "Classroom", ...PALETTE[i % PALETTE.length] };
+  });
+
+  // ── attendance ──
+  HOLIDAYS = {};
+  ABSENT = {};
+  LATE = {};
+  LIVE_ATTENDANCE = {};
+  for (const a of o.attendance) {
+    const iso = isoFrom(a.date);
+    const status = a.status === "Present" ? "present" : a.status === "Late" ? "late" : "absent";
+    LIVE_ATTENDANCE[iso] = { status, note: a.status === "Leave" ? a.remarks || "On leave" : a.remarks || "" };
+  }
+  const firstMarked = o.attendance.length ? isoFrom(o.attendance[0].date) : null;
+  SESSION_START_ISO = firstMarked || isoFrom(o.allocationDate) || TODAY_ISO;
+  SUBJECT_ATTENDANCE = []; // attendance is marked per day, not per subject
+  INITIAL_LEAVES = [];
+
+  // ── assignments ──
+  INITIAL_ASSIGNMENTS = o.assignments.map((a) => {
+    const due = isoFrom(a.dueDate);
+    return {
+      id: a.id,
+      title: a.title,
+      subject: a.subject,
+      description: a.description || "",
+      assignedOn: isoFrom(a.createdAt),
+      dueDate: due,
+      maxMarks: a.total || 0,
+      status: due < TODAY_ISO ? "overdue" : "pending",
+      attachment: null,
+    };
+  });
+
+  // ── exams ──
+  UPCOMING_EXAMS = o.examSchedules
+    .filter((e) => e.date >= TODAY_ISO)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((e) => ({
+      id: e.id,
+      name: e.name,
+      subject: e.subject,
+      date: e.date,
+      time: `${to12h(e.startTime)} – ${to12h(e.endTime)}`,
+      room: e.invigilator && e.invigilator !== "N/A" ? `Invigilator: ${e.invigilator}` : "—",
+      maxMarks: e.maxMarks,
+      syllabus: "",
+    }));
+  RESULTS = o.results.map((r) => ({
+    id: r.id,
+    exam: r.exam,
+    subject: r.subject,
+    date: r.date,
+    max: r.max,
+    obtained: r.obtained,
+    avg: r.avg,
+    highest: r.highest,
+  }));
+  EXAM_SUMMARY = o.examSummary.map((e) => ({ exam: e.exam, rank: e.rank }));
+  PERFORMANCE_TREND = o.examSummary.map((e) => ({ name: e.exam, percent: e.percent, avg: e.avg }));
+
+  // ── fees: structure items + extra charges, covered by payments in order ──
+  const fees = o.fees || {};
+  const startYear = Number(String(fees.structure?.academicYear || "").slice(0, 4)) || now.getFullYear();
+  const items = [
+    ...(fees.structure?.feeTypes || []).map((ft, i) => ({
+      id: ft._id || `fee-${i}`,
+      title: ft.name,
+      category: ft.isOptional ? "Optional" : "Fee",
+      due: isoOf(startYear, 3, 10),
+      amount: Number(ft.amount) || 0,
+    })),
+    ...(fees.extraCharges || []).map((c) => ({
+      id: c.id,
+      title: c.description,
+      category: "Extra",
+      due: isoFrom(c.date),
+      amount: Number(c.amount) || 0,
+    })),
+  ];
+  const payments = [...(fees.payments || [])].filter((p) => p.status !== "failed");
+  let credit = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const lastPayment = payments[payments.length - 1];
+  const MODE = { online: "Online", cheque: "Cheque", cash: "Cash", "bank-transfer": "Bank Transfer" };
+  INITIAL_FEES = items.map((item) => {
+    if (credit >= item.amount && item.amount > 0) {
+      credit -= item.amount;
+      return {
+        ...item,
+        status: "Paid",
+        paidOn: isoFrom(lastPayment?.date) || TODAY_ISO,
+        receipt: lastPayment ? `RCP-${lastPayment.id.slice(-6).toUpperCase()}` : "—",
+        mode: MODE[lastPayment?.method] || "—",
+      };
+    }
+    return { ...item, status: item.due < TODAY_ISO ? "Overdue" : "Pending" };
+  });
+
+  // ── library ──
+  const lib = o.library || {};
+  ISSUED_BOOKS = (lib.issues || [])
+    .filter((i) => i.status !== "Returned")
+    .map((i) => ({ id: i.id, title: i.title, author: i.author, issued: isoFrom(i.issueDate), due: isoFrom(i.dueDate) }));
+  BOOK_HISTORY = (lib.issues || [])
+    .filter((i) => i.status === "Returned")
+    .map((i) => ({ id: i.id, title: i.title, author: i.author, issued: isoFrom(i.issueDate), returned: isoFrom(i.returnDate), fine: i.fineAmount || 0 }));
+  INITIAL_CATALOG = (lib.catalog || []).map((b) => ({ id: b.id, title: b.title, author: b.author, category: b.category, available: b.available }));
+
+  // ── notices & events ──
+  NOTICES = (o.notices || []).map((n) => ({
+    id: n.id,
+    title: n.title,
+    category: n.category,
+    priority: ["Fee", "PTM"].includes(n.category) ? "high" : "normal",
+    date: isoFrom(n.date),
+    from: o.institution?.name || "School Office",
+    body: n.message,
+  }));
+  INITIAL_MESSAGES = [];
+  const TONES = { Event: "amber", PTM: "green", Academic: "sand", Fee: "dark", General: "sand" };
+  EVENTS = (o.notices || [])
+    .filter((n) => n.eventAt)
+    .map((n) => {
+      const d = new Date(n.eventAt);
+      return { date: localIso(d), title: n.title, time: to12h(`${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`), tone: TONES[n.category] || "sand" };
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+}

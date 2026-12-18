@@ -19,9 +19,9 @@ import {
   fmtDate,
 } from "@/lib/student-data";
 
-const TODAY_NAME = WEEKDAY_NAMES[dayOfWeek(TODAY_ISO)];
 
 export default function TimetablePage() {
+  const TODAY_NAME = WEEKDAY_NAMES[dayOfWeek(TODAY_ISO)];
   const [view, setView] = useState("week");
 
   const options = [

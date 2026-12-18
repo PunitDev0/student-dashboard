@@ -25,9 +25,9 @@ export default function CommunicationPage() {
   const [tab, setTab] = useState("notices");
   const [cat, setCat] = useState("all");
   const [nPage, setNPage] = useState(1);
-  const [openNotice, setOpenNotice] = useState(NOTICES[0].id);
+  const [openNotice, setOpenNotice] = useState(NOTICES[0]?.id ?? null);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
-  const [selected, setSelected] = useState(INITIAL_MESSAGES[0].id);
+  const [selected, setSelected] = useState(INITIAL_MESSAGES[0]?.id ?? null);
   const [query, setQuery] = useState("");
   const [mPage, setMPage] = useState(1);
   const [reply, setReply] = useState("");

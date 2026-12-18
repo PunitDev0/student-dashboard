@@ -42,8 +42,9 @@ export default function ProgressPage() {
     });
   }, []);
 
-  const overall = Math.round(subjects.reduce((s, x) => s + x.You, 0) / subjects.length);
-  const classOverall = Math.round(subjects.reduce((s, x) => s + x.Class, 0) / subjects.length);
+  // No published results yet -> show zeros instead of NaN
+  const overall = subjects.length ? Math.round(subjects.reduce((s, x) => s + x.You, 0) / subjects.length) : 0;
+  const classOverall = subjects.length ? Math.round(subjects.reduce((s, x) => s + x.Class, 0) / subjects.length) : 0;
   const sorted = [...subjects].sort((a, b) => b.You - a.You);
   const strengths = sorted.slice(0, 2);
   const focus = sorted.slice(-2).reverse();
@@ -168,7 +169,9 @@ export default function ProgressPage() {
             </div>
             <ProgressBar value={(overall / target) * 100} tone="amber" />
             <p className="text-[11px] text-[#8E8A80] mt-2">
-              You are at {overall}% — improve {focus[0].subject} and {focus[1].subject} to reach your target.
+              {focus.length
+                ? `You are at ${overall}% — improve ${focus.map((f) => f.subject).join(" and ")} to reach your target.`
+                : "Your results will appear here once exams are published."}
             </p>
           </Panel>
         </div>

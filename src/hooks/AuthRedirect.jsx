@@ -8,16 +8,10 @@ export default function AuthRedirect() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("studentToken");
-      // Auto-set demo credentials if none exist so dashboard is viewable directly
-      if (!token) {
-        localStorage.setItem("studentToken", "demo-student-token");
-        localStorage.setItem(
-          "studentData",
-          JSON.stringify({ name: "Aarav Sharma", rollNo: "02", grade: "10-A", demo: true })
-        );
-      }
+    const token = localStorage.getItem("studentToken");
+
+    if (!token && pathname !== "/login") {
+      router.replace("/login");
     }
   }, [router, pathname]);
 

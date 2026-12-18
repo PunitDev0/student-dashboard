@@ -30,6 +30,12 @@ const PAGE_SIZE = 5;
 
 const GRADE_TONE = { "A+": "green", A: "green", "B+": "amber", B: "amber", C: "sand", D: "rose" };
 
+// Overall percentage across all results (0 when there are none)
+const overallMaxOf = (rows) => {
+  const max = rows.reduce((s, r) => s + r.max, 0);
+  return max ? Math.round((rows.reduce((s, r) => s + r.obtained, 0) / max) * 1000) / 10 : 0;
+};
+
 export default function ExamsPage() {
   const [tab, setTab] = useState("schedule");
   const [examFilter, setExamFilter] = useState("all");
@@ -46,10 +52,13 @@ export default function ExamsPage() {
     const rows = RESULTS.filter((r) => r.exam === exam);
     const obtained = rows.reduce((s, r) => s + r.obtained, 0);
     const max = rows.reduce((s, r) => s + r.max, 0);
-    return { obtained, max, pct: Math.round((obtained / max) * 1000) / 10 };
+    return { obtained, max, pct: max ? Math.round((obtained / max) * 1000) / 10 : 0 };
   };
 
-  const latest = totals("Unit Test 2");
+  // Most recent exam that has results
+  const latestExam = EXAM_SUMMARY.length ? EXAM_SUMMARY[EXAM_SUMMARY.length - 1].exam : null;
+  const latest = totals(latestExam);
+  const overallPct = overallMaxOf(RESULTS);
   const overallObtained = RESULTS.reduce((s, r) => s + r.obtained, 0);
   const overallMax = RESULTS.reduce((s, r) => s + r.max, 0);
   const best = [...RESULTS].sort((a, b) => b.obtained / b.max - a.obtained / a.max)[0];
@@ -72,7 +81,7 @@ export default function ExamsPage() {
   return (
     <StudentLayout>
       <PageHeader
-        badge="Mid-Term 2026-27"
+        badge={`Session ${STUDENT.academicYear}`}
         icon={FileCheck2}
         title="Exams & Results"
         subtitle="Date sheet, hall details, detailed marks and downloadable report card"
@@ -84,10 +93,10 @@ export default function ExamsPage() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Next Exam" value={`${daysFromToday(next.date)} days`} hint={`${next.subject} • ${fmtShort(next.date)}`} icon={Calendar} tone="amber" />
-        <StatCard label="Latest Result" value={`${latest.pct}%`} hint={`Unit Test 2 • ${latest.obtained}/${latest.max}`} icon={TrendingUp} tone="green" />
-        <StatCard label="Overall Percentage" value={`${Math.round((overallObtained / overallMax) * 1000) / 10}%`} hint={`Grade ${gradeOf((overallObtained / overallMax) * 100)}`} icon={Award} tone="dark" />
-        <StatCard label="Best Subject" value={best.subject} hint={`${best.obtained}/${best.max} in ${best.exam}`} icon={Trophy} />
+        <StatCard label="Next Exam" value={next ? `${daysFromToday(next.date)} days` : "—"} hint={next ? `${next.subject} • ${fmtShort(next.date)}` : "No exams scheduled"} icon={Calendar} tone="amber" />
+        <StatCard label="Latest Result" value={`${latest.pct}%`} hint={latestExam ? `${latestExam} • ${latest.obtained}/${latest.max}` : "No results yet"} icon={TrendingUp} tone="green" />
+        <StatCard label="Overall Percentage" value={`${overallPct}%`} hint={overallMax ? `Grade ${gradeOf(overallPct)}` : "No results yet"} icon={Award} tone="dark" />
+        <StatCard label="Best Subject" value={best ? best.subject : "—"} hint={best ? `${best.obtained}/${best.max} in ${best.exam}` : "No results yet"} icon={Trophy} />
       </div>
 
       <Chips

@@ -86,7 +86,7 @@ export default function LibraryPage() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Currently Issued" value={`${issued.length} / 5`} hint="Borrowing limit 5 books" icon={BookMarked} tone="dark" />
+        <StatCard label="Currently Issued" value={`${issued.length}`} hint="Books currently with you" icon={BookMarked} tone="dark" />
         <StatCard label="Due Soon" value={dueSoon} hint="Within 2 days" icon={Clock} tone={dueSoon ? "amber" : "green"} />
         <StatCard label="Books Read" value={BOOK_HISTORY.length + issued.length} hint="This session" icon={BookOpen} tone="green" />
         <StatCard label="Fines Paid" value={`₹${fines}`} hint="No pending fines" icon={AlertCircle} />

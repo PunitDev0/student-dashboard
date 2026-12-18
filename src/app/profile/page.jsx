@@ -30,7 +30,6 @@ import StudentLayout from "@/components/student/StudentLayout";
 import { Panel, PageHeader, Pill, Field, inputCls, btnPrimary, btnOutline } from "@/components/student/ui-kit";
 import { STUDENT, attendanceSummary } from "@/lib/student-data";
 
-const att = attendanceSummary();
 
 function InfoRow({ icon: Icon, label, value }) {
   return (
@@ -47,6 +46,7 @@ function InfoRow({ icon: Icon, label, value }) {
 }
 
 export default function ProfilePage() {
+  const att = attendanceSummary();
   const [contact, setContact] = useState({ phone: STUDENT.phone, email: STUDENT.email, address: STUDENT.address });
   const [draft, setDraft] = useState(contact);
   const [open, setOpen] = useState(false);

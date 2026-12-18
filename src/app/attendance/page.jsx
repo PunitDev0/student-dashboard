@@ -45,12 +45,11 @@ import {
   SUBJECT_ATTENDANCE,
   INITIAL_LEAVES,
   TODAY_ISO,
+  SESSION_START_ISO,
   STUDENT,
 } from "@/lib/student-data";
 
-const summary = attendanceSummary();
 const monthly = monthlyAttendance();
-const allRecords = attendanceRecords();
 const LOG_PAGE = 6;
 const LEAVE_PAGE = 3;
 
@@ -92,7 +91,9 @@ function Ring({ percent }) {
 }
 
 export default function AttendancePage() {
-  const [cal, setCal] = useState({ y: 2026, m: 10 });
+  const summary = attendanceSummary();
+  const allRecords = attendanceRecords();
+  const [cal, setCal] = useState({ y: Number(TODAY_ISO.slice(0, 4)), m: Number(TODAY_ISO.slice(5, 7)) - 1 });
   const [leaves, setLeaves] = useState(INITIAL_LEAVES);
   const [logPage, setLogPage] = useState(1);
   const [leavePage, setLeavePage] = useState(1);
@@ -103,8 +104,10 @@ export default function AttendancePage() {
   const first = dayOfWeek(isoOf(cal.y, cal.m, 1));
   const daysInMonth = new Date(Date.UTC(cal.y, cal.m + 1, 0)).getUTCDate();
   const cells = [...Array(first).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
-  const canPrev = cal.m > 7;
-  const canNext = cal.m < 11;
+  // Months between the first marked day and today
+  const ym = cal.y * 12 + cal.m;
+  const canPrev = ym > Number(SESSION_START_ISO.slice(0, 4)) * 12 + Number(SESSION_START_ISO.slice(5, 7)) - 1;
+  const canNext = ym < Number(TODAY_ISO.slice(0, 4)) * 12 + Number(TODAY_ISO.slice(5, 7)) - 1;
 
   const log = useMemo(
     () => [...allRecords].filter((r) => r.status === "absent" || r.status === "late").reverse(),
@@ -164,14 +167,14 @@ export default function AttendancePage() {
             <div className="flex items-center gap-1.5">
               <button
                 disabled={!canPrev}
-                onClick={() => setCal((c) => ({ ...c, m: c.m - 1 }))}
+                onClick={() => setCal((c) => (c.m === 0 ? { y: c.y - 1, m: 11 } : { ...c, m: c.m - 1 }))}
                 className="w-8 h-8 rounded-full border border-[#E0DBD0] bg-white hover:bg-[#F3EFE6] disabled:opacity-40 flex items-center justify-center cursor-pointer"
               >
                 <ChevronLeft size={15} />
               </button>
               <button
                 disabled={!canNext}
-                onClick={() => setCal((c) => ({ ...c, m: c.m + 1 }))}
+                onClick={() => setCal((c) => (c.m === 11 ? { y: c.y + 1, m: 0 } : { ...c, m: c.m + 1 }))}
                 className="w-8 h-8 rounded-full border border-[#E0DBD0] bg-white hover:bg-[#F3EFE6] disabled:opacity-40 flex items-center justify-center cursor-pointer"
               >
                 <ChevronRight size={15} />

@@ -43,11 +43,10 @@ import {
   MONTHS_FULL,
 } from "@/lib/student-data";
 
-const att = attendanceSummary();
 
 function MiniCalendar() {
-  const year = 2026;
-  const month = 10; // November
+  const year = Number(TODAY_ISO.slice(0, 4));
+  const month = Number(TODAY_ISO.slice(5, 7)) - 1;
   const first = dayOfWeek(isoOf(year, month, 1));
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
@@ -109,6 +108,7 @@ function MiniCalendar() {
 }
 
 export default function DashboardPage() {
+  const att = attendanceSummary();
   const todayName = WEEKDAY_NAMES[dayOfWeek(TODAY_ISO)];
   const rows = PERIODS.map((p) => ({
     ...p,
@@ -148,7 +148,7 @@ export default function DashboardPage() {
               ) : (
                 "Enjoy your day!"
               )}{" "}
-              Mid-term exams begin in {daysFromToday(UPCOMING_EXAMS[0].date)} days — keep revising.
+              {UPCOMING_EXAMS.length > 0 && `Next exam (${UPCOMING_EXAMS[0].subject}) in ${daysFromToday(UPCOMING_EXAMS[0].date)} days — keep revising.`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
