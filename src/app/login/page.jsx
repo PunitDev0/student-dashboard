@@ -19,8 +19,9 @@ export default function StudentLoginPage() {
     setError("")
 
     try {
+      const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "https://student.mojogroup.online/").replace(/\/+$/, "")
       const { data } = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}api/students/portal/login`,
+        `${apiUrl}/api/students/portal/login`,
         { studentId, password },
         { headers: { "Content-Type": "application/json" } }
       )

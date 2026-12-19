@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { applyOverview } from "@/lib/student-data";
 
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/").replace(/\/+$/, "");
+const API = (process.env.NEXT_PUBLIC_API_URL || "https://student.mojogroup.online/").replace(/\/+$/, "");
 const DEMO_TOKEN = "demo-student-token";
 
 // Loads the logged-in student's data from the backend before any page renders.
