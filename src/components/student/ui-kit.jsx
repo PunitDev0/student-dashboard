@@ -175,7 +175,7 @@ export function Pager({ page, pageSize, total, onChange, noun = "records", embed
 export function Field({ label, children }) {
   return (
     <div>
-      <label className="text-xs text-[#6E6A60] mb-1 block">{label}</label>
+      <label className="text-xs text-black mb-1 block">{label}</label>
       {children}
     </div>
   );

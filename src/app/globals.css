@@ -128,3 +128,9 @@
   }
 }
 
+/* Keep all form field labels crisp black across every page and modal */
+label:not([class*="bg-"]):not([class*="text-white"]) {
+  color: #000000 !important;
+}
+
+
